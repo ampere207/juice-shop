@@ -131,11 +131,22 @@ export const redirectAllowlist = new Set([
 ])
 
 export const isRedirectAllowed = (url: string) => {
-  let allowed = false
-  for (const allowedUrl of redirectAllowlist) {
-    allowed = allowed || url.includes(allowedUrl) // vuln-code-snippet vuln-line redirectChallenge
+  if (typeof url !== 'string') return false
+  try {
+    const destination = new URL(url)
+    if (!['http:', 'https:'].includes(destination.protocol) || destination.username || destination.password) return false
+    for (const allowedUrl of redirectAllowlist) {
+      const allowed = new URL(allowedUrl)
+      const path = allowed.pathname.replace(/\/$/, '')
+      if (destination.origin === allowed.origin &&
+          (destination.pathname === allowed.pathname || destination.pathname.startsWith(`${path}/`))) {
+        return true
+      }
+    }
+  } catch {
+    return false
   }
-  return allowed
+  return false
 }
 // vuln-code-snippet end redirectCryptoCurrencyChallenge redirectChallenge
 

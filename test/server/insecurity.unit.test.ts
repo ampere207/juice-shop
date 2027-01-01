@@ -262,6 +262,11 @@ void describe('insecurity', () => {
     void it('returns false for disallowed URLs', () => {
       assert.equal(security.isRedirectAllowed('https://google.com'), false)
       assert.equal(security.isRedirectAllowed('https://owasp.org'), false)
+      assert.equal(security.isRedirectAllowed('https://example.invalid/?next=https://github.com/juice-shop/juice-shop'), false)
+      assert.equal(security.isRedirectAllowed('https://github.com.evil.invalid/juice-shop/juice-shop'), false)
+      assert.equal(security.isRedirectAllowed('https://github.com/juice-shop/juice-shop-evil'), false)
+      assert.equal(security.isRedirectAllowed('javascript:alert(1)'), false)
+      assert.equal(security.isRedirectAllowed('not a URL'), false)
     })
   })
 
